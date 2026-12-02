@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f172a">
+<title>Leads Prevención</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<section id="login" hidden>
+  <form id="loginForm">
+    <h1>Leads Prevención</h1>
+    <p id="aviso" class="aviso" hidden></p>
+    <label>Email<input id="email" type="email" autocomplete="username" required></label>
+    <label>Contraseña<input id="clave" type="password" autocomplete="current-password" required></label>
+    <button class="btn">Entrar</button>
+  </form>
+</section>
+<div id="app" hidden>
+  <header><strong>Leads Prevención</strong><button id="salir" class="btn chico sec">Salir</button></header>
+  <div id="barra"></div>
+  <main id="vista"></main>
+  <nav id="nav"></nav>
+</div>
+<div id="toast" role="status"></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
