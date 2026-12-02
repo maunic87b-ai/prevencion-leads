@@ -59,13 +59,17 @@ registrar('importar', 'Importar', el => {
       const libro = /\.csv$/i.test(file.name)
         ? XLSX.read(await file.text(), { type: 'string', cellDates: true })
         : XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
-      const filas = XLSX.utils.sheet_to_json(libro.Sheets[libro.SheetNames[0]], { defval: '' });
-      if (!filas.length) { out.innerHTML = '<div class="aviso">El archivo está vacío.</div>'; return; }
-      const col = mapear(Object.keys(filas[0]));
-      if (!col.usuario || !col.comentario) {
-        out.innerHTML = `<div class="aviso">No encontré las columnas de usuario y comentario.<br>Columnas del archivo: ${esc(Object.keys(filas[0]).join(', '))}</div>`;
+      // ExportComments pone unas filas de información arriba: buscamos la fila de títulos.
+      const matriz = XLSX.utils.sheet_to_json(libro.Sheets[libro.SheetNames[0]], { header: 1, defval: '' });
+      const iTit = matriz.findIndex(r => { const m = mapear(r.map(String)); return m.usuario && m.comentario; });
+      if (iTit < 0) {
+        out.innerHTML = `<div class="aviso">No encontré las columnas de usuario y comentario.<br>Primera fila: ${esc((matriz[0] || []).join(', '))}</div>`;
         return;
       }
+      const titulos = matriz[iTit].map((c, i) => String(c).trim() || `col${i}`);
+      const filas = matriz.slice(iTit + 1).map(r => Object.fromEntries(titulos.map((t, i) => [t, r[i] ?? ''])));
+      if (!filas.length) { out.innerHTML = '<div class="aviso">El archivo no tiene comentarios.</div>'; return; }
+      const col = mapear(titulos);
       const esQueja = armarDetector(await cargarPalabras());
       const unicos = new Map();
       for (const f of filas) {
